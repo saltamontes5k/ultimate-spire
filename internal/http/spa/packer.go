@@ -101,6 +101,7 @@ func (s Packer) MiddlewareHandler() echo.MiddlewareFunc {
 				if err != nil {
 					s.logger.Error().Err(err).Msg("error finding spa index")
 				}
+				c.Response().Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
 				return c.HTML(http.StatusOK, string(index))
 			}
 
@@ -121,6 +122,7 @@ func (s Packer) MiddlewareHandler() echo.MiddlewareFunc {
 				return next(c)
 			}
 
+			c.Response().Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
 			return c.HTML(http.StatusOK, string(index))
 		}
 	}

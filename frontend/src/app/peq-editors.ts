@@ -13,7 +13,7 @@ export type PeqEditor = {
 }
 
 export const PEQ_EDITORS: PeqEditor[] = [
-  { id: "npcs", title: "NPCs", php: "npc", group: "content", status: "dedicated", to: "/zones", blurb: "Open a zone, then edit NPC types from the zone card or /npc/:id." },
+  { id: "npcs", title: "NPCs", php: "npc", group: "content", status: "table", to: "/editors/npcs", blurb: "Search npc_types by name or id; open a row in the full NPC editor." },
   { id: "loot", title: "Loot", php: "loot", group: "content", status: "dedicated", to: "/loot", blurb: "Search loottables and preview drops. Full lootdrop tree is still thinner than PHP." },
   { id: "spawns", title: "Spawns", php: "spawn", group: "content", status: "table", to: "/editors/spawns", blurb: "spawn2 rows: zone, XYZ, heading, respawn, spawngroup. Map drag is on the zone page." },
   { id: "spawngroups", title: "Spawngroups", php: "spawn", group: "content", status: "table", to: "/editors/spawngroups", blurb: "Spawngroup limits, roam, and delay. Pair with Spawns." },

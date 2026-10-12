@@ -6,6 +6,31 @@
 
           <app-loader :is-loading="!npc" class="mt-3 mb-3"/>
 
+          <div v-if="npc" class="d-flex align-items-center justify-content-between mb-2">
+            <div class="font-weight-bold">
+              NPC #{{ npc.id }}<span v-if="npc.name"> — {{ npc.name }}</span>
+            </div>
+            <div>
+              <b-button
+                size="sm"
+                variant="outline-warning"
+                :disabled="saving"
+                @click="save()"
+              >
+                <i class="fa fa-save"></i>
+                {{ saving ? "Saving…" : "Save" }}
+              </b-button>
+            </div>
+          </div>
+
+          <info-error-banner
+            class="mb-3"
+            :notification="notification"
+            :error="error"
+            @dismiss-error="error = ''"
+            @dismiss-notification="notification = ''"
+          />
+
           <eq-tabs
             v-if="npc"
             id="npc-edit-card"
@@ -233,6 +258,7 @@ import RaceSelector             from "../../components/selectors/RaceSelector";
 import FacialAppearanceSelector from "../../components/selectors/FacialAppearanceSelector";
 import MerchantSubEditor        from "../../components/subeditors/MerchantSubEditor";
 import LootSubEditor            from "../../components/subeditors/LootSubEditor";
+import InfoErrorBanner          from "../../components/InfoErrorBanner";
 
 const MILLISECONDS_BEFORE_WINDOW_RESET = 10000;
 
@@ -255,7 +281,8 @@ export default {
     EqTab,
     EqTabs,
     EqWindow,
-    EqWindowFancy
+    EqWindowFancy,
+    InfoErrorBanner
   },
   data() {
     return {
@@ -268,6 +295,11 @@ export default {
 
       // state, loaded or not
       loaded: true,
+
+      // save state
+      saving: false,
+      notification: "",
+      error: "",
 
       // tabs / fields
       tabs: this.getTabs()
@@ -294,6 +326,49 @@ export default {
     this.load()
   },
   methods: {
+
+    /**
+     * Save
+     */
+    async save() {
+      if (!this.npc) {
+        return
+      }
+      this.saving = true
+      this.notification = ""
+      this.error = ""
+      try {
+        // only send scalar columns; skip nested relation objects
+        // and coerce numeric strings back to numbers based on the loaded types
+        const original = this.originalNpc || {}
+        const payload = {}
+        Object.keys(this.npc).forEach((key) => {
+          let value = this.npc[key]
+          if (value === null || value === undefined || typeof value === "object") {
+            return
+          }
+          const originalValue = original[key]
+          if (typeof originalValue === "number" && typeof value === "string" && value.trim() !== "") {
+            const coerced = Number(value)
+            if (!Number.isNaN(coerced)) {
+              value = coerced
+            }
+          }
+          payload[key] = value
+        })
+        const r = await Npcs.updateNpc(this.npc.id, payload)
+        if (r && r.status === 200) {
+          this.notification = "NPC data saved!"
+          this.originalNpc = JSON.parse(JSON.stringify(payload))
+        }
+      } catch (err) {
+        this.error = (err && err.response && err.response.data && err.response.data.error)
+          ? err.response.data.error
+          : (err && err.message ? err.message : "Save failed")
+      } finally {
+        this.saving = false
+      }
+    },
 
     /**
      * Facial
@@ -372,8 +447,9 @@ export default {
      * Load
      */
     async load() {
-      this.npc    = await Npcs.getNpc(this.$route.params.npc)
-      this.loaded = true
+      this.npc         = await Npcs.getNpc(this.$route.params.npc)
+      this.originalNpc = this.npc ? JSON.parse(JSON.stringify(this.npc)) : {}
+      this.loaded      = true
 
       setTimeout(() => {
         let hasSubEditorFields = [

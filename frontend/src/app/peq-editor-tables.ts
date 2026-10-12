@@ -21,6 +21,7 @@ import { GuildApi } from "@/app/api/api/guild-api"
 import { InventoryApi } from "@/app/api/api/inventory-api"
 import { KeyringApi } from "@/app/api/api/keyring-api"
 import { MailApi } from "@/app/api/api/mail-api"
+import { NpcTypeApi } from "@/app/api/api/npc-type-api"
 import { ObjectApi } from "@/app/api/api/object-api"
 import { QuestGlobalApi } from "@/app/api/api/quest-global-api"
 import { RaidMemberApi } from "@/app/api/api/raid-member-api"
@@ -48,6 +49,7 @@ export type PeqTableConfig = {
   orderBy: string[]
   orderDirection?: string
   hideColumns?: string[]
+  showColumns?: string[]
   select?: string[]
   zoneField?: string
   zoneFieldIsId?: boolean
@@ -61,6 +63,28 @@ export type PeqTableConfig = {
 }
 
 const TABLES: Record<string, PeqTableConfig> = {
+  npcs: {
+    Api: NpcTypeApi,
+    list: "listNpcTypes",
+    create: "createNpcType",
+    update: "updateNpcType",
+    delete: "deleteNpcType",
+    count: "getNpcTypesCount",
+    bodyKey: "npcType",
+    searchFields: ["name", "id"],
+    orderBy: ["id"],
+    showColumns: [
+      "id", "name", "lastname", "level", "race", "class", "bodytype", "hp", "mana",
+      "gender", "mindmg", "maxdmg", "loottable_id", "merchant_id", "npc_faction_id",
+      "npc_spells_id", "npc_spells_effects_id", "alt_currency_id", "spawn_limit",
+      "attack_delay", "runspeed", "see_invis", "trackable", "version",
+    ],
+    hideColumns: ["npcspecialattks", "special_abilities"],
+    allowCreate: false,
+    allowDelete: false,
+    rowActions: [{ label: "Full editor", to: (row) => "/npc/" + row.id }],
+    newRow: {},
+  },
   spawns: {
     Api: Spawn2Api,
     list: "listSpawn2s",

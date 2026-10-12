@@ -158,10 +158,15 @@ export default {
       if (!this.selected) {
         return []
       }
-      const hide = (this.table() && this.table().hideColumns) || []
-      return Object.keys(this.selected).filter((key) => {
+      const table = this.table() || {}
+      const hide = table.hideColumns || []
+      let keys = Object.keys(this.selected).filter((key) => {
         return this.isScalar(this.selected[key]) && hide.indexOf(key) === -1
       })
+      if (table.showColumns && table.showColumns.length) {
+        keys = table.showColumns.filter((key) => keys.indexOf(key) !== -1)
+      }
+      return keys
     },
     identityFields() {
       const fields = []
@@ -267,10 +272,15 @@ export default {
       return zone.short_name
     },
     visibleColumns(row) {
-      const hide = (this.table() && this.table().hideColumns) || []
-      return Object.keys(row).filter((key) => {
+      const table = this.table() || {}
+      const hide = table.hideColumns || []
+      let keys = Object.keys(row).filter((key) => {
         return this.isScalar(row[key]) && hide.indexOf(key) === -1
       })
+      if (table.showColumns && table.showColumns.length) {
+        keys = table.showColumns.filter((key) => keys.indexOf(key) !== -1)
+      }
+      return keys
     },
     async boot() {
       this.editor = getPeqEditor(this.$route.params.id)
