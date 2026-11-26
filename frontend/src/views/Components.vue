@@ -629,7 +629,7 @@ export default {
         "NpcFactions",
         "NpcEmotes",
         "Merchantlists.Items",
-        "Loottable.LoottableEntries.LootdropEntries.Item"
+        "Loottable.LoottableEntries.Lootdrop.LootdropEntries.Item"
       ]
     )
     builder.orderBy(["id"])
